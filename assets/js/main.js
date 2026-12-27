@@ -2,6 +2,26 @@
   const header = document.querySelector('.site-header');
   const toggle = document.querySelector('.menu-toggle');
   const nav = document.querySelector('.primary-nav');
+  const floatingContact = document.querySelector('.floating-contact');
+  const contactLauncher = document.querySelector('.floating-contact-toggle');
+  const contactCard = document.querySelector('#floating-contact-card');
+  const contactClose = document.querySelector('.contact-close');
+  const setContactOpen = open => {
+    floatingContact?.classList.toggle('is-open', open);
+    contactLauncher?.setAttribute('aria-expanded', String(open));
+    contactLauncher?.setAttribute('aria-label', open ? 'Close contact options' : 'Open contact options');
+    if (contactCard) {
+      contactCard.setAttribute('aria-hidden', String(!open));
+      if (open) contactCard.removeAttribute('inert');
+      else contactCard.setAttribute('inert', '');
+    }
+  };
+  contactLauncher?.addEventListener('click', () => setContactOpen(!floatingContact.classList.contains('is-open')));
+  contactClose?.addEventListener('click', () => { setContactOpen(false); contactLauncher?.focus(); });
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && floatingContact?.classList.contains('is-open')) { setContactOpen(false); contactLauncher?.focus(); } });
+  document.addEventListener('click', event => { if (floatingContact?.classList.contains('is-open') && !floatingContact.contains(event.target)) setContactOpen(false); });
+  contactCard?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => setContactOpen(false)));
+
   const year = document.querySelector('#year');
   if (year) year.textContent = new Date().getFullYear();
 
@@ -21,7 +41,7 @@
 
   // Futuristic, staggered section reveals. Every element animates only once.
   const revealItems = document.querySelectorAll(
-    '.section-kicker, .intro-grid, .principle-row, .section-heading, .pipeline-card, .tech-strip, .project-card, .delivery-note, .skill-panel, .timeline-item, .contact-card, .pipeline-node'
+    '.section-kicker, .intro-grid, .principle-row, .section-heading, .pipeline-card, .tech-strip, .project-card, .delivery-note, .skill-panel, .timeline-company, .timeline-item, .education-card, .contact-card, .pipeline-node'
   );
   revealItems.forEach((el, index) => {
     el.classList.add('reveal');
@@ -87,45 +107,94 @@
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
-  // Multi-layer 3D portrait: frame, orbit rings, glow and floating skill cards
-  // respond at different depths. The image pixels and facial appearance are untouched.
+  // Multi-layer 3D portrait: mouse on desktop and a visible, short-lived touch tilt on mobile.
   const visual = document.querySelector('#hero-visual');
   const portrait = document.querySelector('#portrait-shell');
   const dataCard = document.querySelector('.card-data');
   const webCard = document.querySelector('.card-web');
   const orbitA = document.querySelector('.orbit-a');
   const orbitB = document.querySelector('.orbit-b');
-  const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
-  if (visual && portrait && finePointer && !reducedMotion()) {
+  if (visual && portrait && !reducedMotion()) {
     let frame = 0;
+    let touchActive = false;
+    let touchResetTimer = 0;
+    const coarsePointer = window.matchMedia('(pointer: coarse)').matches;
+    const isMobile = window.matchMedia('(max-width: 650px)').matches;
     const reset = () => {
       visual.style.setProperty('--mx', '50%');
       visual.style.setProperty('--my', '50%');
       portrait.style.transform = 'rotateX(0deg) rotateY(0deg) translateZ(0px)';
-      if (dataCard) dataCard.style.transform = 'translate3d(0,0,0) rotateY(0deg)';
-      if (webCard) webCard.style.transform = 'translate3d(0,0,0) rotateY(0deg)';
+      if (dataCard) dataCard.style.transform = isMobile
+        ? 'translate3d(0,0,52px)'
+        : 'translate3d(0,0,42px) rotateY(0deg)';
+      if (webCard) webCard.style.transform = 'translate3d(0,0,58px) rotateY(0deg)';
       if (orbitA) orbitA.style.transform = '';
       if (orbitB) orbitB.style.transform = '';
     };
-    visual.addEventListener('pointermove', event => {
+    const move = event => {
+      if (event.pointerType === 'touch' && !touchActive) return;
       const rect = visual.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
       const x = Math.max(-.5, Math.min(.5, (event.clientX - rect.left) / rect.width - .5));
       const y = Math.max(-.5, Math.min(.5, (event.clientY - rect.top) / rect.height - .5));
+      const intensity = event.pointerType === 'touch' ? .58 : 1;
       if (frame) cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         visual.style.setProperty('--mx', `${(x + .5) * 100}%`);
         visual.style.setProperty('--my', `${(y + .5) * 100}%`);
-        portrait.style.transform = `rotateY(${x * 22}deg) rotateX(${-y * 18}deg) translateZ(34px)`;
-        if (dataCard) dataCard.style.transform = `translate3d(${x * -24}px,${y * -18}px,72px) rotateY(${x * -10}deg)`;
-        if (webCard) webCard.style.transform = `translate3d(${x * 27}px,${y * 22}px,96px) rotateY(${x * 12}deg)`;
-        if (orbitA) orbitA.style.transform = `rotate(${-23 + x * 12}deg) translate3d(${x * -12}px,${y * 10}px, -24px)`;
-        if (orbitB) orbitB.style.transform = `rotate(${35 + y * 10}deg) translate3d(${x * 14}px,${y * -12}px, -48px)`;
+        portrait.style.transform = `rotateY(${x * (isMobile ? 13 : 20) * intensity}deg) rotateX(${-y * (isMobile ? 11 : 16) * intensity}deg) translateZ(${event.pointerType === 'touch' ? 14 : 34}px)`;
+        if (dataCard) {
+          const dataX = `${x * (isMobile ? -7 : -18)}px`;
+          dataCard.style.transform = `translate3d(${dataX},${y * -9 * intensity}px,52px) rotateY(${x * -6}deg)`;
+        }
+        if (webCard) webCard.style.transform = `translate3d(${x * 12 * intensity}px,${y * 12 * intensity}px,66px) rotateY(${x * 7}deg)`;
+        if (orbitA) orbitA.style.transform = `rotate(${-23 + x * 8}deg) translate3d(${x * -7}px,${y * 6}px,-18px)`;
+        if (orbitB) orbitB.style.transform = `rotate(${35 + y * 7}deg) translate3d(${x * 8}px,${y * -7}px,-30px)`;
       });
-    });
-    visual.addEventListener('pointerleave', () => {
-      if (frame) cancelAnimationFrame(frame);
-      reset();
-    });
+    };
+    visual.addEventListener('pointerdown', event => {
+      if (event.pointerType === 'touch') {
+        touchActive = true;
+        window.clearTimeout(touchResetTimer);
+        move(event);
+      }
+    }, { passive: true });
+    visual.addEventListener('pointermove', move, { passive: true });
+    const release = event => {
+      if (event.pointerType === 'touch') {
+        touchActive = false;
+        // Leave the 3D pose visible briefly after the finger lifts; resetting immediately
+        // made the interaction appear broken on phones.
+        window.clearTimeout(touchResetTimer);
+        touchResetTimer = window.setTimeout(() => {
+          if (frame) cancelAnimationFrame(frame);
+          reset();
+        }, 850);
+      }
+    };
+    visual.addEventListener('pointerup', release, { passive: true });
+    visual.addEventListener('pointercancel', release, { passive: true });
+    visual.addEventListener('pointerleave', event => {
+      if (event.pointerType !== 'touch' && !touchActive) {
+        if (frame) cancelAnimationFrame(frame);
+        reset();
+      }
+    }, { passive: true });
+    if (coarsePointer) {
+      visual.addEventListener('click', event => {
+        // A tap (without a drag) still gives a clear, momentary 3D response.
+        if (event.target.closest('a')) return;
+        const rect = visual.getBoundingClientRect();
+        const x = Math.max(-.5, Math.min(.5, (event.clientX - rect.left) / rect.width - .5));
+        const y = Math.max(-.5, Math.min(.5, (event.clientY - rect.top) / rect.height - .5));
+        portrait.style.transform = `rotateY(${x * 10}deg) rotateX(${-y * 8}deg) translateZ(12px)`;
+        if (dataCard) dataCard.style.transform = isMobile
+          ? `translate3d(${x * -6}px,${y * -5}px,52px)`
+          : `translate3d(${x * -10}px,${y * -8}px,52px)`;
+        window.clearTimeout(touchResetTimer);
+        touchResetTimer = window.setTimeout(reset, 850);
+      }, { passive: true });
+    }
   }
 
   // Gentle 3D project-card tilt with a moving blue-violet highlight.
@@ -144,6 +213,21 @@
         card.style.setProperty('--pointer-x', '50%');
         card.style.setProperty('--pointer-y', '50%');
       });
+    });
+  }
+
+
+  // Education card gets a restrained cursor-following light on desktop.
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches && !reducedMotion()) {
+    const educationCard = document.querySelector('.education-card');
+    educationCard?.addEventListener('pointermove', event => {
+      const rect = educationCard.getBoundingClientRect();
+      educationCard.style.setProperty('--card-x', `${event.clientX - rect.left}px`);
+      educationCard.style.setProperty('--card-y', `${event.clientY - rect.top}px`);
+    });
+    educationCard?.addEventListener('pointerleave', () => {
+      educationCard.style.setProperty('--card-x', '15%');
+      educationCard.style.setProperty('--card-y', '50%');
     });
   }
 

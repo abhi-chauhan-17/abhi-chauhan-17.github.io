@@ -105,5 +105,247 @@
 /* Keep the entrance fade separate from the live 3D transform to avoid transform conflicts. */
 .portrait-shell{animation:portraitFadeIn 1.05s .22s both}
 @keyframes portraitFadeIn{from{opacity:0;filter:blur(8px)}to{opacity:1;filter:blur(0)}}
-@media(max-width:650px){.hero-visual{perspective:850px}.portrait-shell{transform:none!important}.float-card{transform:none!important}.hero-visual:before{opacity:.55}}
+@media(max-width:650px){.hero-visual{perspective:850px}.hero-visual:before{opacity:.55}}
 @media(prefers-reduced-motion:reduce){.hero-visual:before,.portrait-shell:after{display:none}.portrait-shell,.float-card,.orbit{transition:none!important;transform:none!important;animation:none!important}}
+
+
+/* Responsive hardening: prevent any child from widening the mobile viewport. */
+html, body { max-width:100%; overflow-x:clip; }
+body { min-width:0; }
+main, section, .section-wrap, .site-header { min-width:0; }
+img, canvas, svg, video { max-width:100%; }
+.hero, .hero-copy, .hero-visual, .intro-grid, .section-heading,
+.pipeline-card, .project-grid, .project-card, .project-info,
+.skills-grid, .skill-panel, .contact-card { min-width:0; }
+.hero-visual { width:100%; transform-style:preserve-3d; }
+.hero h1, .intro h2, .section-heading h2, .experience-section h2,
+.contact-card h2 { overflow-wrap:anywhere; }
+.hero-proof { max-width:100%; flex-wrap:wrap; }
+.project-info > div { min-width:0; }
+.project-info p { overflow-wrap:anywhere; }
+.pipeline-node small { overflow-wrap:anywhere; }
+.tech-strip { max-width:100%; }
+.contact-card { max-width:100%; }
+@media (max-width:650px) {
+  .section-wrap, .site-header { width:calc(100% - 32px); }
+  .hero { width:calc(100% - 32px); overflow:clip; }
+  .hero-copy { width:100%; }
+  .eyebrow { flex-wrap:wrap; font-size:8px; letter-spacing:1px; }
+  .hero h1 { max-width:100%; font-size:clamp(43px, 12.4vw, 66px); letter-spacing:-3.5px; overflow-wrap:normal; }
+  .hero-lede { max-width:100%; overflow-wrap:anywhere; }
+  .hero-actions { gap:9px; }
+  .button { max-width:100%; padding-inline:13px; gap:9px; font-size:11px; }
+  .hero-proof { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin-left:0; padding:15px 10px; }
+  .hero-proof div { min-width:0; }
+  .hero-proof strong { font-size:clamp(18px,5.5vw,22px); }
+  .hero-proof span { font-size:clamp(6px,1.8vw,7px); letter-spacing:.25px; overflow-wrap:anywhere; }
+  .hero-visual { height:clamp(350px,108vw,420px); margin-top:12px; overflow:clip; perspective:850px; touch-action:pan-y; }
+  .portrait-shell { width:min(70vw,260px); height:clamp(290px,88vw,345px); transform-style:preserve-3d; }
+  .orbit-a { width:min(92vw,340px); height:clamp(155px,49vw,190px); }
+  .orbit-b { width:min(98vw,365px); height:clamp(195px,62vw,235px); }
+  .card-data { left:max(0px, calc((100% - 330px)/2)); top:26%; }
+  .card-web { right:max(0px, calc((100% - 330px)/2)); bottom:20%; }
+  .float-card { padding:9px 10px; gap:7px; }
+  .float-card b { font-size:9px; }
+  .float-card small { font-size:8px; }
+  .float-icon { width:26px; height:26px; }
+  .label-top { top:8px; right:4px; font-size:7px; }
+  .visual-caption { bottom:12px; max-width:100%; white-space:normal; text-align:center; font-size:7px; }
+  .intro-grid, .section-heading { width:100%; }
+  .principle-row { flex-wrap:wrap; }
+  .project-grid-real { width:100%; }
+  .project-shot { width:100%; }
+  .project-info { gap:10px; }
+  .project-info h3 { overflow-wrap:anywhere; }
+  .contact-card { padding:30px 20px; }
+  .contact-card h2 { font-size:clamp(39px,11vw,50px); letter-spacing:-2.5px; }
+  .contact-card .hero-actions { align-items:stretch; }
+  .site-footer { width:calc(100% - 32px); }
+}
+@media (max-width:380px) {
+  .hero h1 { font-size:clamp(40px,11.8vw,46px); letter-spacing:-3px; }
+  .hero-actions .button { font-size:10px; padding-inline:10px; }
+  .hero-proof { gap:5px; }
+  .hero-proof span { font-size:6px; }
+  .card-data { left:0; }
+  .card-web { right:0; }
+  .float-card { padding:8px; }
+}
+@media (hover:none), (pointer:coarse) {
+  .hero-visual { cursor:grab; }
+  .hero-visual:active { cursor:grabbing; }
+  .portrait-shell, .float-card, .orbit { transition:transform .18s ease-out; }
+}
+
+
+/* Mobile-only correction pass (Dec 2026): clamp the page to the viewport and keep the portrait unobstructed. */
+html, body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden !important;
+}
+body { position: relative; }
+main, section, .section-wrap, .site-header, .site-footer { max-width: 100%; }
+@media (max-width: 650px) {
+  html, body { overflow-x: hidden !important; }
+  .hero {
+    width: calc(100% - 32px);
+    max-width: calc(100% - 32px);
+    overflow: visible;
+  }
+  .hero-visual {
+    width: 100%;
+    max-width: 100%;
+    height: clamp(370px, 105vw, 420px);
+    margin: 12px auto 0;
+    position: relative;
+    overflow: visible;
+    isolation: isolate;
+  }
+  .portrait-shell {
+    width: min(68vw, 258px);
+    max-width: calc(100% - 64px);
+    height: clamp(292px, 86vw, 340px);
+    position: relative;
+    z-index: 2;
+  }
+  .orbit-a { width: min(88vw, 330px); max-width: 100%; }
+  .orbit-b { width: min(94vw, 352px); max-width: 100%; }
+  /* Put the DATA label above the head, never across the eyes or forehead. */
+  .card-data {
+    top: 0;
+    left: 0;
+    right: auto;
+    z-index: 6;
+    transform: translate3d(0, 0, 52px);
+  }
+  /* Keep WEB beside the lower portrait area, away from the face. */
+  .card-web {
+    right: 0;
+    left: auto;
+    bottom: 13%;
+    z-index: 6;
+  }
+  .label-top { top: 3px; right: 4px; font-size: 6.5px; }
+  .visual-caption { bottom: 5px; width: 100%; padding-inline: 8px; }
+  .float-card { max-width: 48%; padding: 8px 9px; gap: 6px; }
+  .float-card b { font-size: 8px; }
+  .float-card small { font-size: 7px; }
+  .float-card i { margin-left: 3px; }
+  .float-icon { width: 23px; height: 23px; flex: 0 0 23px; }
+  .ambient-one, .ambient-two { max-width: 100vw; }
+  .hero-proof { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .project-grid, .skills-grid, .intro-grid, .section-heading { min-width: 0; width: 100%; }
+  .project-card, .project-preview, .project-shot, .project-info { min-width: 0; max-width: 100%; }
+  .site-header { width: calc(100% - 32px); }
+  .primary-nav { max-width: calc(100vw - 32px); }
+}
+@media (max-width: 380px) {
+  .hero-visual { height: 370px; }
+  .portrait-shell { width: min(66vw, 238px); height: 300px; }
+  .card-data { top: 0; left: 0; }
+  .card-web { bottom: 12%; right: 0; }
+  .float-card { max-width: 46%; padding: 7px; }
+  .label-top { display: none; }
+}
+
+/* Career timeline and education additions */
+.timeline-company{position:relative;margin:0 0 28px;padding:0 0 8px 0}
+.company-heading{display:flex;align-items:center;gap:13px;margin:0 0 24px;padding:17px 19px;border:1px solid rgba(133,166,232,.18);border-radius:11px;background:linear-gradient(110deg,rgba(28,49,83,.72),rgba(16,25,43,.72))}
+.company-mark{width:37px;height:37px;display:grid;place-items:center;border-radius:10px;background:#477af033;border:1px solid #7098ff55;color:#a8c1ff;font-weight:800}
+.company-heading h3{font-size:15px;margin:0 0 4px}
+.company-period{font:8px var(--mono);letter-spacing:1px;color:#8296b8}
+.current-pill,.education-status{margin-left:auto;border:1px solid #5bbd9b55;border-radius:30px;padding:6px 10px;color:#83e0bd;font:8px var(--mono);letter-spacing:.8px}
+.timeline-item h4{font-size:18px;margin:10px 0 7px}
+.timeline-tags{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.timeline-tags span{font:8px var(--mono);color:#aebfe0;border:1px solid var(--line);border-radius:5px;padding:7px 9px;background:#ffffff06}
+.freelance-timeline{margin-top:12px}
+.education-section{padding-top:15px}
+.education-section h2{font-size:clamp(42px,5vw,66px);line-height:1.08;letter-spacing:-4px;margin:0 0 42px;font-weight:800}
+.education-card{max-width:780px;display:flex;align-items:center;gap:20px;padding:25px;border:1px solid rgba(133,166,232,.2);border-radius:13px;background:linear-gradient(120deg,#111d32,#0c1425)}
+.education-icon{width:48px;height:48px;flex:0 0 48px;border-radius:12px;display:grid;place-items:center;background:#477af033;color:#9bb8ff;font-size:23px}
+.education-card h3{font-size:20px;margin:10px 0 4px}
+.education-degree{font-size:13px;color:#dce6fa;margin:0 0 5px}
+.education-place{font-size:11px;color:var(--muted);margin:0}
+@media(max-width:650px){.company-heading{padding:14px 12px;gap:10px}.company-heading h3{font-size:13px}.company-period{font-size:7px}.current-pill{padding:5px 7px;font-size:7px}.timeline-item h4{font-size:17px}.timeline-tags{gap:6px}.timeline-tags span{font-size:7px;padding:6px 7px}.education-section h2{font-size:47px;letter-spacing:-3px}.education-card{align-items:flex-start;padding:19px 15px;gap:12px}.education-icon{width:39px;height:39px;flex-basis:39px}.education-card h3{font-size:17px}.education-status{display:none}}
+
+
+/* Experience & education: intentional motion, depth and navigation affordance */
+.primary-nav{gap:clamp(13px,1.8vw,25px)}
+.primary-nav a:not(.nav-contact){position:relative;padding:10px 0}
+.primary-nav a:not(.nav-contact)::after{content:"";position:absolute;left:0;right:100%;bottom:2px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--blue),var(--violet));transition:right .28s ease}
+.primary-nav a:not(.nav-contact):hover::after,.primary-nav a:not(.nav-contact):focus-visible::after{right:0}
+.experience-section{position:relative;isolation:isolate;overflow:hidden}
+.experience-section::before,.education-section::before{content:"";position:absolute;width:520px;height:520px;border-radius:50%;pointer-events:none;z-index:-1;filter:blur(95px);opacity:.14;background:radial-gradient(circle,#477cf5,transparent 68%);top:12%;left:-260px;animation:journeyGlow 12s ease-in-out infinite alternate}
+.education-section{position:relative;isolation:isolate;overflow:hidden;padding-top:95px!important}
+.education-section::before{left:auto;right:-270px;top:0;background:radial-gradient(circle,#9a75ff,transparent 68%);animation-delay:-5s}
+.journey-heading{display:grid;grid-template-columns:1fr .65fr;align-items:end;gap:70px;margin:0 0 58px}
+.journey-heading h2{font-size:clamp(42px,5vw,66px);line-height:1.08;letter-spacing:-4px;margin:0;font-weight:800}
+.journey-heading>p{max-width:390px;margin:0 0 5px;color:var(--muted);font-size:13px;line-height:1.9}
+.timeline{position:relative;max-width:900px;margin-left:7px;padding-left:38px}
+.timeline::before{content:"";position:absolute;left:4px;top:8px;bottom:20px;width:1px;background:linear-gradient(180deg,#70a0ff,#9a75ff 70%,transparent);transform-origin:top;animation:timelineDraw 1.4s ease both}
+.timeline-company{position:relative;margin:0 0 34px;padding:0 0 5px}
+.company-heading{position:relative;overflow:hidden;transition:transform .35s ease,border-color .35s ease,box-shadow .35s ease,background .35s ease}
+.company-heading::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(105deg,transparent 20%,#8db4ff18 48%,transparent 75%);transform:translateX(-100%);transition:transform .7s ease,opacity .3s ease}
+.timeline-company:hover .company-heading{transform:translateX(7px);border-color:#78a0ff77;box-shadow:0 18px 45px #0005,0 0 32px #5687ff12;background:linear-gradient(110deg,rgba(35,59,101,.86),rgba(16,25,43,.86))}
+.timeline-company:hover .company-heading::after{opacity:1;transform:translateX(100%)}
+.company-mark{transition:transform .4s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease}
+.timeline-company:hover .company-mark{transform:rotate(-8deg) scale(1.08);box-shadow:0 0 25px #5687ff44}
+.timeline-item{padding:0 0 36px;transition:transform .35s ease}
+.timeline-item:hover{transform:translateX(7px)}
+.timeline-dot{transition:transform .3s ease,box-shadow .3s ease}
+.timeline-item:hover .timeline-dot{transform:scale(1.35);box-shadow:0 0 0 8px #719cff20,0 0 24px #719cffaa}
+.timeline-tags span{transition:transform .25s ease,border-color .25s ease,background .25s ease,color .25s ease}
+.timeline-item:hover .timeline-tags span{border-color:#7299e955;background:#477af018;color:#d7e4ff}
+.timeline-tags span:hover{transform:translateY(-3px);border-color:#91b2ff!important;background:#477af033!important}
+.freelance-timeline{padding:22px 22px 24px;border:1px solid rgba(133,166,232,.16);border-radius:13px;background:linear-gradient(120deg,#111d32bb,#0c1425bb);transition:transform .35s ease,border-color .35s ease,box-shadow .35s ease}
+.freelance-timeline:hover{transform:translateY(-5px);border-color:#8a78ff77;box-shadow:0 20px 55px #0005}
+.freelance-timeline .timeline-dot{left:-62px;top:24px}
+.education-heading{margin-bottom:45px}
+.education-card{position:relative;overflow:hidden;max-width:850px;min-height:150px;border-radius:16px;background:linear-gradient(115deg,rgba(20,35,61,.94),rgba(14,21,39,.96));box-shadow:0 22px 65px #0003;transition:transform .4s cubic-bezier(.2,.8,.2,1),border-color .35s ease,box-shadow .35s ease}
+.education-card::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(420px circle at var(--card-x,15%) var(--card-y,50%),#648fff20,transparent 62%);opacity:.8;transition:opacity .3s ease}
+.education-card::after{content:"";position:absolute;left:0;top:18px;bottom:18px;width:3px;border-radius:0 4px 4px 0;background:linear-gradient(180deg,#75a5ff,#a27cff);transform:scaleY(.25);transform-origin:center;transition:transform .35s ease}
+.education-card:hover{transform:translateY(-8px) scale(1.008);border-color:#8b9eff80;box-shadow:0 28px 75px #0006,0 0 38px #6388ff18}
+.education-card:hover::after{transform:scaleY(1)}
+.education-icon{position:relative;z-index:1;transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .35s ease}
+.education-card:hover .education-icon{transform:rotate(12deg) scale(1.12);box-shadow:0 0 28px #6388ff44}
+.education-card>div:nth-child(2),.education-status{position:relative;z-index:1}
+.education-status{transition:transform .3s ease,background .3s ease}
+.education-card:hover .education-status{transform:translateY(-3px);background:#5bbd9b12}
+@keyframes journeyGlow{from{transform:translate3d(0,-15px,0) scale(.92)}to{transform:translate3d(45px,35px,0) scale(1.12)}}
+@keyframes timelineDraw{from{transform:scaleY(0);opacity:.25}to{transform:scaleY(1);opacity:1}}
+@media(max-width:850px){.primary-nav{gap:12px;font-size:10px}.journey-heading{gap:35px}}
+@media(max-width:650px){.primary-nav{gap:0;font-size:12px}.primary-nav a:not(.nav-contact){padding:13px 8px}.journey-heading{grid-template-columns:1fr;gap:16px;margin-bottom:38px}.journey-heading h2{font-size:47px;letter-spacing:-3px}.journey-heading>p{font-size:12px;max-width:100%}.timeline{padding-left:27px;margin-left:3px}.timeline::before{left:3px}.timeline-dot{left:-32px}.freelance-timeline{padding:18px 15px}.freelance-timeline .timeline-dot{left:-45px;top:20px}.timeline-item:hover{transform:translateX(2px)}.timeline-company:hover .company-heading{transform:translateX(2px)}.education-section{padding-top:65px!important}.education-card{min-height:0}.education-card:hover{transform:translateY(-4px)}.education-heading{margin-bottom:32px}}
+@media(prefers-reduced-motion:reduce){.experience-section::before,.education-section::before,.timeline::before{animation:none!important}.company-heading,.timeline-item,.education-card,.education-icon,.timeline-tags span{transition:none!important}}
+
+
+/* Floating quick-contact card — WhatsApp, phone and email */
+.floating-contact{position:fixed;right:clamp(18px,3vw,34px);bottom:clamp(18px,3vw,30px);z-index:1200;display:flex;flex-direction:column;align-items:flex-end;gap:14px;font-family:var(--sans,Manrope, sans-serif)}
+.floating-contact-toggle{position:relative;isolation:isolate;overflow:visible;width:64px;height:64px;border:1px solid rgba(151,184,255,.55);border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#398cff,#0758d9);box-shadow:0 12px 35px #1269f566,0 0 0 7px #438cff12,inset 0 1px 0 #ffffff55;cursor:pointer;transition:transform .3s ease,box-shadow .3s ease}
+.floating-contact-toggle:hover{transform:translateY(-4px) scale(1.06);box-shadow:0 17px 42px #1269f588,0 0 0 9px #438cff18,inset 0 1px 0 #ffffff66}
+.floating-contact-toggle::before,.floating-contact-toggle::after{content:"";position:absolute;inset:-7px;border:1px solid rgba(91,157,255,.48);border-radius:50%;pointer-events:none;animation:contactOrbit 3.2s ease-out infinite}.floating-contact-toggle::after{inset:-14px;border-color:rgba(139,111,255,.3);animation-delay:1.6s}.toggle-chat-icon{display:grid;place-items:center;width:31px;height:31px;line-height:1;filter:drop-shadow(0 0 9px #ffffff55)}.toggle-chat-icon svg{width:31px;height:31px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.toggle-close-icon{display:none;font-size:32px;line-height:1}.floating-contact.is-open .toggle-chat-icon{display:none}.floating-contact.is-open .toggle-close-icon{display:block}.floating-contact:not(.is-open) .floating-contact-toggle{animation:contactFloat 4s ease-in-out infinite}.floating-contact:not(.is-open) .floating-contact-toggle:hover{animation-play-state:paused}
+.contact-tooltip{position:absolute;right:calc(100% + 13px);white-space:nowrap;padding:8px 12px;border:1px solid #6c8fc94a;border-radius:8px;background:#111b2deF;color:#eaf1ff;font-size:11px;letter-spacing:.02em;opacity:0;transform:translateX(5px);pointer-events:none;transition:.25s ease}.floating-contact-toggle:hover .contact-tooltip{opacity:1;transform:translateX(0)}
+.floating-contact-card{position:relative;width:min(340px,calc(100vw - 36px));padding:22px;border:1px solid rgba(130,166,235,.38);border-radius:21px;background:linear-gradient(145deg,rgba(20,34,58,.97),rgba(8,15,29,.98));box-shadow:0 25px 80px #0009,0 0 38px #477af022,inset 0 1px 0 #ffffff12;backdrop-filter:blur(22px);opacity:0;visibility:hidden;transform:translateY(14px) scale(.96);transform-origin:bottom right;transition:opacity .28s ease,transform .35s cubic-bezier(.2,.8,.2,1),visibility .28s;pointer-events:none}
+.floating-contact.is-open .floating-contact-card{opacity:1;visibility:visible;transform:translateY(0) scale(1);pointer-events:auto}
+.floating-contact-card::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:linear-gradient(135deg,#6ba4ff88,transparent 42%,#9b7cff55);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+.contact-close{position:absolute;top:13px;right:14px;width:29px;height:29px;border:1px solid #ffffff20;border-radius:50%;background:#ffffff08;color:#dce8ff;font-size:21px;cursor:pointer;transition:background .2s,transform .2s}.contact-close:hover{background:#ffffff18;transform:rotate(90deg)}
+.floating-contact-heading{display:flex;align-items:center;gap:12px;margin:0 30px 19px 0}.contact-headset{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#477af026;color:#83aaff;font-size:29px}.floating-contact-heading strong{display:block;color:#f4f7ff;font-size:16px;font-weight:800}.floating-contact-heading small{display:block;margin-top:4px;color:#aab9d4;font-size:11px}
+.floating-action{position:relative;display:flex;align-items:center;gap:11px;min-height:49px;margin-top:9px;padding:0 14px;border:1px solid transparent;border-radius:13px;color:#fff;text-decoration:none;font-size:12px;font-weight:750;transition:transform .25s ease,filter .25s ease,box-shadow .25s ease}.floating-action:hover{transform:translateY(-3px);filter:brightness(1.1)}.floating-action b{margin-left:auto;font-size:17px;font-weight:500;opacity:.85}.action-icon{width:27px;height:27px;display:grid;place-items:center;border-radius:50%;font-size:17px;background:#ffffff20}.whatsapp-brand-icon{background:#ffffff18;color:#fff}.whatsapp-brand-icon svg{width:22px;height:22px;display:block}
+.whatsapp-action{background:linear-gradient(100deg,#087b4b,#07975a);border-color:#4be2a15c;box-shadow:0 7px 20px #00a96720}.call-action{background:linear-gradient(100deg,#1357a9,#176fd0);border-color:#68aaff55;box-shadow:0 7px 20px #176fd020}.email-action{background:linear-gradient(100deg,#43358f,#6547bd);border-color:#b39aff55;box-shadow:0 7px 20px #7757e020}
+@media(max-width:650px){.floating-contact{right:16px;bottom:calc(16px + env(safe-area-inset-bottom))}.floating-contact-toggle{width:57px;height:57px}.floating-contact-card{padding:19px;border-radius:18px}.contact-tooltip{display:none}.floating-action{min-height:47px}}
+@media(prefers-reduced-motion:reduce){.floating-contact-toggle,.floating-contact-card,.floating-action,.contact-tooltip{transition:none!important}}
+
+/* Futuristic contact launcher motion and authentic chat/WhatsApp marks */
+@keyframes contactOrbit{0%{transform:scale(.88);opacity:.75}75%,100%{transform:scale(1.28);opacity:0}}
+@keyframes contactFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.floating-contact-toggle{background:radial-gradient(circle at 30% 22%,#66b5ff 0,#2878f4 42%,#1647bb 100%);box-shadow:0 12px 35px #1269f566,0 0 24px #398cff66,inset 0 1px 0 #ffffff70}
+.floating-contact-toggle:hover{box-shadow:0 17px 46px #1269f599,0 0 32px #398cff88,inset 0 1px 0 #ffffff88}
+.floating-contact-card{overflow:hidden}
+.floating-contact-card::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 20%,#ffffff08 42%,transparent 62%);transform:translateX(-120%);transition:transform .8s ease}
+.floating-contact.is-open .floating-contact-card::after{transform:translateX(120%)}
+@media(prefers-reduced-motion:reduce){.floating-contact-toggle,.floating-contact-toggle::before,.floating-contact-toggle::after{animation:none!important}}
+
+/* Contact details panel */
+.contact-layout{position:relative;z-index:1;display:grid;grid-template-columns:1fr .9fr;align-items:center;gap:56px;margin-top:22px}.contact-intro h2{margin:0 0 20px}.contact-intro>p{max-width:500px;color:var(--muted);font-size:13px;line-height:1.9}.contact-details{display:grid;gap:12px;padding:20px;border:1px solid rgba(142,169,224,.18);border-radius:15px;background:rgba(5,12,25,.35);box-shadow:inset 0 1px 0 #ffffff08}.contact-detail{display:flex;align-items:center;gap:14px;min-width:0;padding:13px;border:1px solid transparent;border-radius:10px;transition:background .25s,border-color .25s,transform .25s,box-shadow .25s}.contact-detail-icon{width:40px;height:40px;flex:0 0 40px;display:grid;place-items:center;border-radius:11px;background:linear-gradient(145deg,#4778d833,#9274ef22);color:#a9c5ff;font-size:19px}.contact-detail div{display:grid;gap:5px;min-width:0}.contact-detail small{font:9px var(--mono);letter-spacing:1.3px;color:#8297bb}.contact-detail strong{font-size:12px;font-weight:700;color:#edf3ff;overflow-wrap:anywhere}.contact-detail>b{margin-left:auto;color:#8eafff;font-size:15px;opacity:0;transform:translate(-4px,4px);transition:opacity .25s,transform .25s}.contact-detail[href]:hover{background:linear-gradient(100deg,#4d7de51b,#9b78ff12);border-color:#7fa4f044;transform:translateX(4px);box-shadow:0 8px 24px #0003}.contact-detail[href]:hover>b{opacity:1;transform:none}.contact-handle{position:relative;z-index:1}
+@media(max-width:850px){.contact-layout{grid-template-columns:1fr;gap:30px}.contact-details{max-width:620px}}
+@media(max-width:650px){.contact-layout{gap:24px;margin-top:12px}.contact-details{padding:11px;gap:7px}.contact-detail{padding:10px;gap:11px}.contact-detail-icon{width:36px;height:36px;flex-basis:36px}.contact-detail strong{font-size:11px}.contact-detail>b{opacity:1;transform:none}}
